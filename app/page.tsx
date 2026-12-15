@@ -4,6 +4,7 @@ import { ArrowRight,CalendarDays,ClipboardList,HandHeart,Leaf,Mail,Sparkles,Shie
 import { toast } from "sonner";
 import { apiGet } from "@/lib/api"; import type { KindoraEvent } from "@/lib/utils";
 import { EventCard,EventCardSkeleton } from "@/components/event-card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input"; import { EmptyState } from "@/components/empty-state";
+import { useSession } from "@/lib/auth-client";
 type Stats={events:number;volunteers:number;types:number;upcoming:number};
 const gallery=[
  "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80",
@@ -14,6 +15,7 @@ const gallery=[
  "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80",
 ];
 export default function Home(){
+  const {data:session}=useSession(); const loggedIn=!!session?.user;
   const [events,setEvents]=useState<KindoraEvent[]|null>(null); const [stats,setStats]=useState<Stats|null>(null); const [err,setErr]=useState(""); const [email,setEmail]=useState("");
   const load=()=>{ setErr(""); apiGet<KindoraEvent[]>("/api/events/recent").then(setEvents).catch(e=>{setErr(e.message);setEvents([])}); apiGet<Stats>("/api/stats").then(setStats).catch(()=>setStats(null)); };
   useEffect(load,[]);
@@ -27,7 +29,7 @@ export default function Home(){
         <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest">KINDORA · COMMUNITY IMPACT</p>
         <h1 className="mt-6 max-w-3xl font-display text-5xl font-extrabold leading-[1.05] sm:text-6xl">Small Acts.<br/><span className="text-ember">Greater Impact.</span></h1>
         <p className="mt-5 max-w-xl text-lg text-forest-100">Clean a riverbank this Saturday. Plant trees with neighbours. Donate blood, books, or an afternoon. Kindora turns good intentions into plans — and plans into streets, parks and lives made better.</p>
-        <div className="mt-8 flex flex-wrap gap-3"><Button asChild variant="ember" size="lg"><Link href="/upcoming-events">Explore upcoming events <ArrowRight/></Link></Button><Button asChild size="lg" className="bg-white text-forest-950 hover:bg-cream"><Link href="/register">Become a volunteer</Link></Button></div>
+        <div className="mt-8 flex flex-wrap gap-3"><Button asChild variant="ember" size="lg"><Link href="/upcoming-events">Explore upcoming events <ArrowRight/></Link></Button><Button asChild size="lg" className="bg-white text-forest-950 hover:bg-cream"><Link href={loggedIn?"/upcoming-events":"/register"}>{loggedIn?"Find events to join":"Become a volunteer"}</Link></Button></div>
       </div>
     </section>
 

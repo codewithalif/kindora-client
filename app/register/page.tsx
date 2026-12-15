@@ -1,10 +1,13 @@
 "use client";
-import { useForm } from "react-hook-form"; import { zodResolver } from "@hookform/resolvers/zod"; import Link from "next/link"; import { useRouter } from "next/navigation";
+import { useEffect } from "react"; import { useForm } from "react-hook-form"; import { zodResolver } from "@hookform/resolvers/zod"; import Link from "next/link"; import { useRouter } from "next/navigation";
 import { toast } from "sonner"; import { HeartHandshake } from "lucide-react";
-import { registerSchema,type RegisterInput } from "@/lib/validations"; import { signUp,signIn } from "@/lib/auth-client"; import { clearToken } from "@/lib/api";
+import { registerSchema,type RegisterInput } from "@/lib/validations"; import { signUp,signIn,useSession } from "@/lib/auth-client"; import { clearToken } from "@/lib/api";
 import { Input,Label } from "@/components/ui/input"; import { Button } from "@/components/ui/button"; import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card";
 export default function RegisterPage(){
   const {register,handleSubmit,formState:{errors,isSubmitting}}=useForm<RegisterInput>({resolver:zodResolver(registerSchema)}); const router=useRouter();
+  const {data:session,isPending}=useSession();
+  useEffect(()=>{ if(!isPending&&session?.user) router.replace("/"); },[isPending,session,router]);
+  if(isPending||session?.user) return null;
   const submit=async(v:RegisterInput)=>{ clearToken();
     const {error}=await signUp.email({email:v.email,password:v.password,name:v.name,...(v.image?{image:v.image}:{})});
     if(error) return toast.error(error.message||"Registration failed");
