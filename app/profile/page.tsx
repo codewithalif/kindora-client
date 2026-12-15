@@ -7,7 +7,7 @@ import { CalendarCheck, CalendarPlus, ClipboardList, Sparkles } from "lucide-rea
 import { apiGet, apiPatch, clearToken } from "@/lib/api";
 import { profileSchema, type ProfileInput } from "@/lib/validations";
 import { useRequireAuth, GuardLoading } from "@/lib/auth-guard";
-import { signOut } from "@/lib/auth-client";
+import { signOut, useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ interface ProfileData {
 
 export default function ProfilePage() {
   const { user, loading } = useRequireAuth();
+  const { refetch: refetchSession } = useSession();
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [err, setErr] = useState("");
@@ -44,6 +45,9 @@ export default function ProfilePage() {
     try {
       const updated = await apiPatch<ProfileData>("/api/profile", { name: v.name, image: v.image || "" });
       setProfile((p) => (p ? { ...p, name: updated.name ?? v.name, image: v.image || "" } : p));
+      // Refresh session so navbar (name/avatar) updates everywhere without a manual reload.
+      clearToken();
+      await refetchSession().catch(() => undefined);
       toast.success("Profile updated");
       router.refresh();
     } catch (e: any) {
