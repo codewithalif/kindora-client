@@ -1,0 +1,7 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base{
+  html{scroll-behavior:smooth}
+  body{@apply bg-cream text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100; font-family:var(--font-sans),system-ui,sans-serif}
+  ::selection{background:#f26a21;color:#fff}
+}
+.font-display{font-family:var(--font-display),var(--font-sans),sans-serif}
