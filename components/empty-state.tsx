@@ -1,0 +1,5 @@
+import { CalendarSearch } from "lucide-react"; import { Button } from "./ui/button"; import Link from "next/link";
+export function EmptyState({title,desc,ctaHref,ctaLabel}:{title:string;desc:string;ctaHref?:string;ctaLabel?:string}){
+  return <div className="mx-auto max-w-md rounded-2xl border border-dashed bg-white/60 px-6 py-14 text-center dark:bg-stone-900/50 dark:border-stone-700"><CalendarSearch className="mx-auto size-10 text-forest-600"/><h3 className="mt-4 font-display text-xl font-bold">{title}</h3><p className="mt-2 text-sm text-stone-500">{desc}</p>{ctaHref&&<Button asChild variant="ember" className="mt-5"><Link href={ctaHref}>{ctaLabel||"Browse events"}</Link></Button>}</div>;
+}
+export function ErrorState({message,onRetry}:{message:string;onRetry?:()=>void}){ return <div className="mx-auto max-w-md rounded-2xl border border-red-200 bg-red-50 px-6 py-10 text-center dark:bg-red-950/30"><h3 className="font-display font-bold text-red-700 dark:text-red-300">Something went wrong</h3><p className="mt-2 text-sm text-red-600 dark:text-red-200">{message}</p>{onRetry&&<Button variant="outline" className="mt-4" onClick={onRetry}>Try again</Button>}</div>; }
